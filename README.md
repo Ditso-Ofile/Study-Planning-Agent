@@ -156,3 +156,9 @@ GAINBAN-SZOFMEIN-1
 - Selected: PB-01 (5 SP), PB-02 (3 SP), PB-03 (5 SP); 13 SP capacity.
 - Final simulated board: 6 Done, 1 In Review, 1 In Progress; PB-03 is unfinished.
 - Existing SQLite application remains the working technical baseline.
+
+## Week 9 - SOLID Refactoring and Design Patterns
+
+Week 9 refactors calendar-provider construction into `factories/calendar_factory.py` and adds tool-call logging through `adapters/logging_calendar.py`. `run.py` selects the configured provider, wraps it with `LoggingCalendarDecorator`, and injects the resulting `CalendarPort` into the existing orchestrator. The domain model, agent goal, and SQLite schema remain unchanged.
+
+Documentation and engineering evidence: [`docs/design-patterns/README.md`](docs/design-patterns/README.md).
