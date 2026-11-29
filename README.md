@@ -149,3 +149,10 @@ Do not begin a new laboratory from an old task branch.
 Software Engineering and AI Agent Fundamentals   
 GAINBAN-SZOFMEIN-1 
  
+## Week 8 - Scrum Planning and Project Governance
+- Planning artefacts: `docs/project-management/README.md` (index plus eight detailed Markdown files).
+- Scope: Scrum planning and simulated iteration; no new production Python feature in Week 8.
+- Sprint Goal: improve transparency, missing-deadline handling, and shareability.
+- Selected: PB-01 (5 SP), PB-02 (3 SP), PB-03 (5 SP); 13 SP capacity.
+- Final simulated board: 6 Done, 1 In Review, 1 In Progress; PB-03 is unfinished.
+- Existing SQLite application remains the working technical baseline.
