@@ -1,51 +1,75 @@
-# System Architecture
+# System Architecture (final)
 
 ## Selected style
 
-The project uses a **layered architecture** for the overall application and **ports/adapters** around external boundaries.
+A **layered architecture** with **ports and adapters** at every external
+boundary (calendar, database, memory). `run.py` is the only composition root.
 
 ```mermaid
 flowchart LR
-    subgraph PRESENTATION["Presentation"]
-        CLI["run.py / Presentation"]
+    subgraph PRESENTATION["Presentation / composition root"]
+        CLI["run.py"]
     end
 
-    subgraph APPLICATION["Application / Agent"]
+    subgraph AGENTS["Agent roles"]
+        COORD["AgentCoordinator"]
+        PA["PlanningAgent"]
+        RA["ReflectionAgent"]
+    end
+
+    subgraph APPLICATION["Application"]
         ORCH["StudyPlanningOrchestrator"]
         PLANNER["Planner"]
+        POLICY["PlanningPolicy"]
         STATES["AgentState"]
     end
 
     subgraph DOMAIN["Domain"]
-        STUDENT["Student"]
-        ASSIGNMENT["Assignment"]
-        PLANITEM["PlanItem"]
-        STUDYPLAN["StudyPlan"]
+        D["Student · Assignment · StudyPlan · PlanItem"]
     end
 
-    subgraph PORTS["Ports / Contracts"]
+    subgraph PORTS["Ports"]
         CALPORT["CalendarPort"]
+        REPOPORT["StudyRepository"]
         MEMPORT["MemoryStore"]
     end
 
-    subgraph ADAPTERS["Adapters / Infrastructure"]
-        CALADAPTER["FakeCalendarAdapter"]
-        MEMADAPTER["JsonMemoryStore"]
+    subgraph INFRA["Adapters / infrastructure"]
+        FACTORY["CalendarAdapterFactory"]
+        DEC["LoggingCalendarDecorator"]
+        FAKE["FakeCalendarAdapter"]
+        REPO["SQLiteStudyRepository"]
+        MEM["SQLiteMemoryStore"]
+        DB[("SQLite")]
     end
 
-    CLI --> ORCH
+    CLI --> COORD
+    CLI -. builds .-> FACTORY
+    COORD --> PA
+    COORD --> RA
+    COORD --> MEMPORT
+    PA --> ORCH
+    RA --> POLICY
     ORCH --> PLANNER
+    PLANNER --> POLICY
     ORCH --> STATES
     ORCH --> CALPORT
+    ORCH --> REPOPORT
     ORCH --> MEMPORT
-    PLANNER --> STUDENT
-    PLANNER --> ASSIGNMENT
-    PLANNER --> PLANITEM
-    PLANNER --> STUDYPLAN
-    CALADAPTER -. implements .-> CALPORT
-    MEMADAPTER -. implements .-> MEMPORT
+    PLANNER --> D
+    FACTORY -. creates .-> FAKE
+    DEC -. implements .-> CALPORT
+    DEC --> FAKE
+    FAKE -. implements .-> CALPORT
+    REPO -. implements .-> REPOPORT
+    MEM -. implements .-> MEMPORT
+    REPO --> DB
+    MEM --> DB
 ```
 
 ## Dependency rule
 
-The core application depends on abstractions (`CalendarPort`, `MemoryStore`). Concrete adapters depend on those abstractions. The orchestrator does not construct the concrete adapters.
+Agent and application classes depend only on `CalendarPort`, `StudyRepository`
+and `MemoryStore`. `run.py` asks `CalendarAdapterFactory` for a calendar, wraps
+it in `LoggingCalendarDecorator`, creates the SQLite adapters, and injects them.
+No class under `agent/` imports `adapters/` or `factories/`.
