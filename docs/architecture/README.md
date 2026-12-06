@@ -1,10 +1,8 @@
-# Week 5 Architecture Models
+# Architecture Models (final)
 
-This folder contains the Week 5 architecture artefacts.
+Updated for the submitted code. Week 5 versions are in Git history (`week5-architecture`).
 
-- `system-architecture.md` - package/component decomposition
-- `interfaces.md` - ports, adapters, and realization relationships
-- `agent-architecture.md` - planning, tool use, memory, and orchestration
-- `architecture-decisions.md` - selected style and coupling/cohesion review
-
-The diagrams describe the same application implemented by the Week 5 Python package.
+- `system-architecture.md`: layers, ports/adapters, Factory and Decorator
+- `interfaces.md`: the three ports and the classes that realize them
+- `agent-architecture.md`: planning, tool use, memory, reflection and coordination
+- `architecture-decisions.md`: decisions, coupling/cohesion review, dependency direction

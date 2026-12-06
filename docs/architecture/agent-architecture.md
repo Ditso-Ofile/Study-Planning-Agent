@@ -1,24 +1,30 @@
-# Agent Architecture
+# Agent Architecture (final)
 
 ```mermaid
 flowchart TD
-    GOAL["Goal: generate a weekly study plan"] --> ORCH["Orchestrator"]
-    ORCH --> OBSERVE["Observe assignments"]
+    GOAL["Goal: generate a weekly study plan"] --> COORD["AgentCoordinator"]
+    COORD --> PA["PlanningAgent.execute()"]
+    PA --> OBSERVE["Orchestrator: observe assignments"]
     OBSERVE --> INPUT{"Assignments available?"}
-    INPUT -- No --> WAIT["Wait for input"]
-    INPUT -- Yes --> TOOL["Call CalendarPort"]
+    INPUT -- No --> WAIT["WaitingForInput"]
+    INPUT -- Yes --> TOOL["Tool use: CalendarPort via Decorator"]
     TOOL --> TOOLRESULT{"Tool succeeded?"}
-    TOOLRESULT -- No --> FAIL["Return controlled failure"]
-    TOOLRESULT -- Yes --> MEMORY1["Store tool event via MemoryStore"]
-    MEMORY1 --> PLAN["Delegate to Planner"]
-    PLAN --> MEMORY2["Store plan event via MemoryStore"]
-    MEMORY2 --> DONE["Return StudyPlan"]
+    TOOLRESULT -- No --> FAIL["Failed + tool_calls FAILED"]
+    TOOLRESULT -- Yes --> PLAN["Planning: Planner + PlanningPolicy"]
+    PLAN --> SAVE["Persist plan, state and memory"]
+    SAVE --> DONE["Completed"]
+    DONE --> REFLECT["Reflection: ReflectionAgent.review()"]
+    REFLECT --> VERDICT["Memory: verdict linked to request_id"]
+    WAIT --> SKIP["Coordinator skips reflection, records why"]
+    FAIL --> SKIP
 ```
 
 ## Agent responsibilities
 
-- **Orchestrator:** controls the workflow and decides what component is called next.
-- **Planner:** contains deterministic planning logic.
-- **Tool port:** defines what calendar capability the workflow needs.
-- **Memory port:** defines how events are stored and retrieved.
-- **Adapters:** implement external details without becoming the application's core logic.
+| Capability | Component | Evidence at runtime |
+|---|---|---|
+| Planning | `PlanningAgent` → `StudyPlanningOrchestrator` → `Planner` | `STATE -> Planning`, `PLAN ->` lines |
+| Tool use | `CalendarPort` (Factory + Decorator + Adapter) | `DECORATOR -> calendar call ...`, `tool_calls` row |
+| Memory | `MemoryStore` → `SQLiteMemoryStore` | `memory_events` rows linked to `request_id` |
+| Reflection | `ReflectionAgent` + shared `PlanningPolicy` | `REFLECTION CHECK -> ...`, `ACCEPTED` / `REJECTED` |
+| Coordination | `AgentCoordinator` | reflection only after `Completed`; skip reason stored otherwise |
