@@ -1,23 +1,26 @@
-# Object Diagram
+# Object Diagram (final)
 
-The following object diagram shows a concrete snapshot of the Study Planning Agent domain model using example runtime objects and values aligned with `app.py`.
+Runtime snapshot after `python run.py --reset-db`. Values match the output of
+`python inspect_database.py`.
 
-```mermaid id="f1m4zk"
+```mermaid
 flowchart LR
     student1["student1 : Student<br/>student_id = 1<br/>name = Alex Student"]
-    a101["assignment101 : Assignment<br/>title = UML Structural Models<br/>priority = 1"]
-    a102["assignment102 : Assignment<br/>title = Python Domain Model<br/>priority = 2"]
-    plan201["plan201 : StudyPlan<br/>2026-09-14 .. 2026-09-20"]
-    item301["item301 : PlanItem<br/>2026-09-15<br/>2.0 h"]
-    item302["item302 : PlanItem<br/>2026-09-18<br/>2.5 h"]
+    a111["a111 : Assignment<br/>title = Agent Design Patterns<br/>estimated_hours = 3.0<br/>priority = 1"]
+    a112["a112 : Assignment<br/>title = Multi-Agent Coordination<br/>estimated_hours = 1.5<br/>priority = 2"]
+    plan1["plan1 : StudyPlan"]
+    item1["item1 : PlanItem<br/>scheduled_slot = Monday 14:00-16:00<br/>planned_hours = 2.0"]
+    item2["item2 : PlanItem<br/>scheduled_slot = Tuesday 10:00-12:00<br/>planned_hours = 1.5"]
+    req1["request1 : planning_requests row<br/>status = Completed"]
 
-    student1 --> a101
-    student1 --> a102
-    student1 --> plan201
-    plan201 --> item301
-    plan201 --> item302
-    item301 --> a101
-    item302 --> a102
+    student1 --> a111
+    student1 --> a112
+    plan1 --> student1
+    plan1 --> item1
+    plan1 --> item2
+    item1 --> a111
+    item2 --> a112
+    req1 --> student1
 ```
 
-The diagram illustrates one student with two assignments and one study plan. The study plan contains two plan items, each linked to a scheduled assignment.
+`item1.planned_hours` is 2.0, not 3.0: `PlanningPolicy` caps one session at two hours.

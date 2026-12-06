@@ -185,6 +185,12 @@ python run.py --reset-db
 ```
 
 
+## Final Project State
+
+Start here: [`docs/final/README.md`](docs/final/README.md). It links the
+requirement traceability, the rehearsed demo script, the final Mermaid models
+and the reflection on limitations and next steps.
+
 ## Week 11 - Integrated AI-Agent Roles and Reflection
 
 Week 11 adds specialized `PlanningAgent` and `ReflectionAgent` roles controlled by
@@ -196,15 +202,15 @@ boundary, SQLite persistence and PlanningPolicy. Reflection only runs after
   `agent/coordinator.py`, `agent/reflection_demo.py`.
 - Tests: `tests/test_reflection_agent.py`, `tests/test_agent_coordination.py`.
 - Documentation: `docs/agent-integration/README.md`.
-- Verification: `python -m unittest discover -s tests -v` (13 passing tests).
+- Verification: `python -m unittest discover -s tests -v` (14 passing tests).
 - Runtime: `python run.py --reset-db` and `python inspect_database.py`.
 
 ## Demo commands (Project Presentation 2)
 
 ```powershell
 python run.py --reset-db                      # integrated success path: planning, tool use, memory, reflection
-python inspect_database.py                    # persisted request state, plan rows, memory_events: 7
-python -m unittest discover -s tests -v       # 13 tests: unit, integration, system, acceptance
+python inspect_database.py                    # request state, plan rows, memory and tool-call trace
+python -m unittest discover -s tests -v       # 14 tests: unit, integration, system, acceptance
 python evaluate_agent.py                      # 4 scenarios, task success / controlled behavior / reliability
 python run.py --reset-db --calendar-fail      # controlled failure: Failed, reflection skipped
 python -m agent.reflection_demo               # reflection rejects a flawed plan
@@ -224,3 +230,4 @@ python -m agent.reflection_demo               # reflection rejects a flawed plan
 - Week 9: completed - SOLID refactoring, Factory/Adapter/Decorator design patterns, and regression verification
 - Week 10: completed - automated testing, TDD, acceptance checks and agent evaluation
 - Week 11: completed - planning, reflection, coordination, memory evidence and Mermaid documentation
+- Final: completed - linked reflection trace (TDD), NFR-04 check, final Mermaid models, traceability and demo script (`docs/final/`)

@@ -1,9 +1,9 @@
-# Week 4 Behavioral Models
+# Behavioral Models (final)
 
-This folder contains three views of the same `generate_plan()` behavior.
+Three views of the same final workflow (`AgentCoordinator.run()` →
+`StudyPlanningOrchestrator.generate_plan()`), updated for the submitted code.
+The Week 4 versions are in Git history (`week4-behavior-models`).
 
-- `activity-diagram.md` — actions, decisions, success and failure paths
-- `state-machine-diagram.md` — the states of `StudyPlanningAgent`
-- `sequence-diagram.md` — messages between Student, UI, Agent, CalendarTool, and Memory
-
-The diagrams intentionally correspond to the executable `app.py` Week 4 application.
+- `activity-diagram.md`: actions, decisions, success, waiting and failure paths, plus reflection
+- `state-machine-diagram.md`: the `AgentState` values persisted in `planning_requests.status`
+- `sequence-diagram.md`: messages between run.py, the coordinator, both agents, the orchestrator and the three ports
