@@ -8,6 +8,7 @@ class StudyPlanningOrchestrator:  # Coordinate observation, tool use, planning, 
         self.memory = memory  # Store an object that satisfies MemoryStore.
         self.repository = repository  # Store an object that satisfies StudyRepository.
         self.state = AgentState.IDLE  # Begin every newly constructed orchestrator in the Idle state.
+        self.request_id = None  # Expose the current planning request so later roles can link their trace to it.
     def move_to(self, new_state, request_id):  # Centralize state transitions so terminal output and database state stay synchronized.
         self.state = new_state  # Replace the in-memory workflow state with the supplied next state.
         print(f"STATE -> {self.state.value}")  # Show the transition so students can compare runtime behavior with the Week 4 state diagram.
@@ -17,6 +18,7 @@ class StudyPlanningOrchestrator:  # Coordinate observation, tool use, planning, 
         self.repository.save_student(student)  # Persist the Student entity before any rows refer to its primary key.
         self.repository.save_assignments(student.student_id, assignments)  # Persist normalized Assignment rows and their student foreign key.
         request_id = self.repository.create_request(student.student_id)  # Create a persistent task-state row for this planning request.
+        self.request_id = request_id  # Remember the request so coordination and reflection events can reference it.
         print(f"REQUEST -> {request_id} created for {student.name}")  # Make the persistent request identifier visible in the terminal.
         self.move_to(AgentState.OBSERVING, request_id)  # Enter Observing while checking whether required assignment data exists.
         if not assignments:  # Decide whether the planning workflow has enough domain input to continue.
