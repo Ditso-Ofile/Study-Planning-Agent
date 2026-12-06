@@ -51,6 +51,27 @@ class AgentCoordinationIntegrationTests(unittest.TestCase):  # Exercise the real
             self.assertEqual(1, reflection_events)  # Require exactly one durable review verdict.
             self.assertIn("REFLECTION -> ACCEPTED", capture.getvalue())  # Require trace evidence.
 
+    def test_reflection_verdict_is_linked_to_its_planning_request(self):  # Final sprint: traceability of the review.
+        with tempfile.TemporaryDirectory() as temp_directory:  # Isolate database side effects.
+            database_path = Path(temp_directory) / "trace.db"  # Choose disposable SQLite.
+            initialize_database(database_path)  # Create the schema inside that database.
+            policy = PlanningPolicy()  # Share one session-length policy.
+            memory = SQLiteMemoryStore(database_path)  # Use real persistent agent memory.
+            orchestrator = StudyPlanningOrchestrator(  # Compose the production workflow.
+                planner=Planner(policy=policy), calendar=LoggingCalendarDecorator(FakeCalendarAdapter()),
+                memory=memory, repository=SQLiteStudyRepository(database_path)
+            )  # Complete composition.
+            coordinator = AgentCoordinator(PlanningAgent(orchestrator), ReflectionAgent(policy), memory)  # Link roles.
+            with redirect_stdout(io.StringIO()):  # Keep the trace out of the test report.
+                coordinator.run(Student(1, "Trace Student"), [Assignment(901, "Trace", date(2026, 12, 10), 1.0, 1)])  # Run once.
+            connection = connect(database_path)  # Open the temporary database for assertions.
+            request_id = connection.execute("SELECT request_id FROM planning_requests").fetchone()[0]  # The only request.
+            linked = connection.execute(  # Find the reflection verdict row.
+                "SELECT request_id FROM memory_events WHERE message LIKE 'Reflection %'"
+            ).fetchone()[0]  # Extract its foreign key.
+            connection.close()  # Release the database after inspection.
+            self.assertEqual(request_id, linked)  # The verdict must belong to the request it reviewed.
+
 
 if __name__ == "__main__":  # Allow focused debugging.
     unittest.main()  # Execute the integration test.
