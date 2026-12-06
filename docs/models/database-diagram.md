@@ -1,44 +1,67 @@
-# Database Diagram
+# Database Diagram (final)
 
-The following ER diagram represents the persistent data model of the Study Planning Agent, including entities, primary keys, foreign keys, and relationships.
+ER diagram generated from `db/schema.sql`. Table and column names are exactly
+those created by `python run.py --reset-db`.
 
-```mermaid id="7o2mql"
+```mermaid
 erDiagram
-    STUDENT ||--o{ ASSIGNMENT : owns
-    STUDENT ||--o{ STUDY_PLAN : has
-    STUDY_PLAN ||--o{ PLAN_ITEM : contains
-    ASSIGNMENT ||--o{ PLAN_ITEM : scheduled_as
+    STUDENTS ||--o{ ASSIGNMENTS : owns
+    STUDENTS ||--o{ PLANNING_REQUESTS : makes
+    STUDENTS ||--o{ STUDY_PLANS : receives
+    STUDY_PLANS ||--o{ PLAN_ITEMS : contains
+    ASSIGNMENTS ||--o{ PLAN_ITEMS : scheduled_as
+    PLANNING_REQUESTS ||--o{ MEMORY_EVENTS : traces
+    PLANNING_REQUESTS ||--o{ TOOL_CALLS : logs
 
-    STUDENT {
+    STUDENTS {
         int student_id PK
-        string name
-        string email
+        text name
     }
-
-    ASSIGNMENT {
+    ASSIGNMENTS {
         int assignment_id PK
         int student_id FK
-        string title
-        date deadline
-        float estimated_hours
+        text title
+        text deadline
+        real estimated_hours "CHECK >= 0"
         int priority
     }
-
-    STUDY_PLAN {
+    PLANNING_REQUESTS {
+        int request_id PK
+        int student_id FK
+        text status "AgentState value"
+        text created_at
+        text updated_at
+    }
+    STUDY_PLANS {
         int plan_id PK
         int student_id FK
-        date start_date
-        date end_date
+        text created_at
     }
-
-    PLAN_ITEM {
+    PLAN_ITEMS {
         int plan_item_id PK
         int plan_id FK
         int assignment_id FK
-        date scheduled_date
-        float planned_hours
-        string reason
+        text scheduled_slot
+        real planned_hours "CHECK >= 0"
+    }
+    MEMORY_EVENTS {
+        int memory_event_id PK
+        int request_id FK
+        text event_type
+        text message
+        text created_at
+    }
+    TOOL_CALLS {
+        int tool_call_id PK
+        int request_id FK
+        text tool_name
+        text status "SUCCESS or FAILED"
+        text details
+        text created_at
     }
 ```
 
-The diagram shows that each student can own multiple assignments and multiple study plans. Each study plan contains multiple plan items, and each plan item is associated with one assignment.
+Domain data (students, assignments, plans) is separated from agent data
+(request state, memory events, tool-call traces). Since the final sprint, every
+memory event written during a run, including the reflection verdict, carries the
+`request_id` of the request it belongs to.

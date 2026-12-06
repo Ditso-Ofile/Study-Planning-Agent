@@ -10,10 +10,11 @@ class AgentCoordinator:  # Control planning first, followed by conditional refle
     def run(self, student, assignments):  # Execute one deterministic multi-agent workflow.
         print("COORDINATOR -> planning phase started")  # Mark the planning phase in the trace.
         plan = self.planning_agent.execute(student, assignments)  # Ask for a candidate result.
-        state = self.planning_agent.orchestrator.state  # Read the actual terminal workflow state.
+        state = self.planning_agent.last_state  # Read the actual terminal workflow state.
+        request_id = self.planning_agent.last_request_id  # Link every coordination event to this request.
         if state != AgentState.COMPLETED:  # Never approve missing-input or failed requests.
             print(f"COORDINATOR -> reflection skipped because planning state is {state.value}")  # Explain.
-            self.memory.append(f"Coordination stopped before reflection: {state.value}")  # Save evidence.
+            self.memory.append(f"Coordination stopped before reflection: {state.value}", request_id=request_id)  # Save evidence.
             return plan  # Preserve the original controlled result.
         print("COORDINATOR -> reflection phase started")  # Mark the second specialist phase.
         reflection = self.reflection_agent.review(assignments, plan)  # Inspect the candidate plan.
@@ -23,11 +24,12 @@ class AgentCoordinator:  # Control planning first, followed by conditional refle
             print(f"REFLECTION ISSUE -> {issue}")  # Print rejection evidence.
         if reflection.accepted:  # Accept a candidate with no issues.
             print("REFLECTION -> ACCEPTED")  # Make the decision visible.
-            self.memory.append("Reflection accepted the generated study plan")  # Persist acceptance.
+            self.memory.append("Reflection accepted the generated study plan", request_id=request_id)  # Persist acceptance.
         else:  # Preserve a rejected candidate as a visible, non-approved result.
             print("REFLECTION -> REJECTED")  # Make rejection visible to the caller.
             self.memory.append(  # Save all rejection reasons for later inspection.
-                "Reflection rejected the generated study plan: " + "; ".join(reflection.issues)
+                "Reflection rejected the generated study plan: " + "; ".join(reflection.issues),
+                request_id=request_id,
             )  # Complete the persistent rejection event.
         print("COORDINATOR -> completed")  # Mark the end of coordination.
         return plan  # Keep the existing StudyPlan return contract; inspect the verdict separately.

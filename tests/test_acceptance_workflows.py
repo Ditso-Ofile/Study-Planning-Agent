@@ -77,11 +77,15 @@ class AcceptanceWorkflowTests(unittest.TestCase):  # Express user-visible Given/
                 failed = connection.execute(  # The failed tool call is traceable.
                     "SELECT COUNT(*) FROM tool_calls WHERE status = 'FAILED'"
                 ).fetchone()[0]
+                kept = connection.execute(  # NFR-04: the student's input survives the outage.
+                    "SELECT COUNT(*) FROM assignments WHERE assignment_id = 602"
+                ).fetchone()[0]
             finally:
                 connection.close()
             self.assertEqual(0, len(plan.items))
             self.assertEqual("Failed", state)
             self.assertEqual(1, failed)
+            self.assertEqual(1, kept)  # NFR-04: failure is reported without deleting task data.
 
 if __name__ == "__main__":
     unittest.main()

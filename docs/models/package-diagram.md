@@ -1,36 +1,41 @@
-# Package Diagram
+# Package Diagram (final)
 
-The following package-level diagram shows the logical organization of the Study Planning Agent and the dependencies between its main parts.
+Final package structure. Each box is a real folder or module in the repository;
+arrows show import direction.
 
 ```mermaid
 flowchart TB
-    subgraph UI["Presentation / UI"]
-        CLI["Command-line / future UI"]
+    run["run.py<br/>composition root + CLI"]
+    eval["evaluate_agent.py"]
+    tests["tests/<br/>unit, integration, system, acceptance"]
+    subgraph agent["agent/"]
+        coord["coordinator.py · planning_agent.py · reflection_agent.py"]
+        orch["orchestrator.py · planner.py · planning_policy.py · states.py"]
     end
-
-    subgraph Domain["Domain"]
-        Student["Student"]
-        Assignment["Assignment"]
-        StudyPlan["StudyPlan"]
-        PlanItem["PlanItem"]
+    subgraph ports["ports/ (interfaces)"]
+        p["CalendarPort · StudyRepository · MemoryStore"]
     end
-
-    subgraph Agent["Agent Logic"]
-        Planner["Future Planner / Agent"]
+    subgraph adapters["adapters/"]
+        a["fake_calendar.py · logging_calendar.py<br/>sqlite_repository.py · sqlite_memory.py · sqlite_database.py"]
     end
+    factories["factories/<br/>calendar_factory.py"]
+    domain["domain/<br/>models.py"]
+    db[("db/schema.sql<br/>SQLite")]
 
-    subgraph Persistence["Persistence"]
-        Store["Future repository / database"]
-    end
-
-    subgraph Integration["Integrations"]
-        Calendar["Future Calendar Adapter"]
-    end
-
-    CLI --> Planner
-    Planner --> Domain
-    Planner --> Store
-    Planner --> Calendar
+    run --> coord
+    run --> factories
+    run --> adapters
+    eval --> orch
+    tests --> agent
+    tests --> adapters
+    coord --> orch
+    coord --> ports
+    orch --> ports
+    orch --> domain
+    adapters --> ports
+    adapters --> db
+    factories --> adapters
 ```
 
-The diagram separates the application into presentation, domain, agent logic, persistence, and integration layers. The planner acts as the central application component, connecting the user interface with the domain model, persistence layer, and external integrations.
+The agent packages never import `adapters/` or `factories/`; only `run.py`,
+`evaluate_agent.py` and the tests wire concrete classes together.
