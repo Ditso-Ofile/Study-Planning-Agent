@@ -10,8 +10,8 @@ class AgentCoordinator:  # Control planning first, followed by conditional refle
     def run(self, student, assignments):  # Execute one deterministic multi-agent workflow.
         print("COORDINATOR -> planning phase started")  # Mark the planning phase in the trace.
         plan = self.planning_agent.execute(student, assignments)  # Ask for a candidate result.
-        state = self.planning_agent.orchestrator.state  # Read the actual terminal workflow state.
-        request_id = self.planning_agent.orchestrator.request_id  # Link every coordination event to this request.
+        state = self.planning_agent.last_state  # Read the actual terminal workflow state.
+        request_id = self.planning_agent.last_request_id  # Link every coordination event to this request.
         if state != AgentState.COMPLETED:  # Never approve missing-input or failed requests.
             print(f"COORDINATOR -> reflection skipped because planning state is {state.value}")  # Explain.
             self.memory.append(f"Coordination stopped before reflection: {state.value}", request_id=request_id)  # Save evidence.
