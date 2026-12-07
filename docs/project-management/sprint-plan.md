@@ -20,11 +20,11 @@ Make the Study Planning Agent easier to trust and review by improving visibility
 ## Scrum accountabilities for the exercise
 | Accountability | Example person / responsibility |
 |---|---|
-| Product Owner | Mogajane Ditso Ofile: orders PBIs and clarifies value |
-| Scrum Master | Issaka Mohammed Abass: helps remove impediments and protect events |
-| Developers | Mogajane Ditso Ofile, Salokhov Jahongir, Issaka Mohammed Abass: estimate, plan and coordinate work collectively |
+| Product Owner | Mogajane Ditso Ofile, Salokhov Jahongir, Issaka Mohammed Abass: orders PBIs and clarifies value |
+| Scrum Master | Issaka Mohammed Abass, Mogajane Ditso Ofile, Salokhov Jahongir: helps remove impediments and protect events |
+| Developers | Salokhov Jahongir, Issaka Mohammed Abass, Mogajane Ditso Ofile: estimate, plan and coordinate work collectively |
 
-In this three-person team, members enact more than one accountability: the Product Owner and Scrum Master are also Developers.
+In this three-person team, the accountabilities were shared and rotated: every member acted as Product Owner, Scrum Master and Developer during the exercise.
 
 ## Task-level plan (hours are coordination estimates only)
 | Task | Parent PBI | Owner | Estimate | Intended evidence |
