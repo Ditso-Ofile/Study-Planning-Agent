@@ -26,3 +26,9 @@ behaviors, and 2/2 reliable completions under feasible conditions.
 SQLite `.db` files are runtime data and must not be committed. `tests/` uses
 disposable database files. The main application's business and error
 behavior is preserved from Week 9.
+
+## Recorded outputs
+
+`evidence/` holds the console output of the Week 10 checkpoint (`week10-*.txt`)
+and of the final submitted version (`final-*.txt`): runtime + database
+inspection, the verbose test run, and the evaluation report.
